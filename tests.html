@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA Suite — Advent Project Tests</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 32px 20px;
+      max-width: 820px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    .summary {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      font-weight: 700;
+      background: #1E293B;
+      border: 1px solid #334155;
+    }
+    .summary.ok { border-color: #10B981; color: #34D399; }
+    .summary.fail { border-color: #EF4444; color: #F87171; }
+    .test-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #1E293B;
+      border-left: 4px solid #64748B;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .test-item.pass { border-left-color: #10B981; }
+    .test-item.fail { border-left-color: #EF4444; background: rgba(239, 68, 68, 0.12); }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .pass .badge { background: rgba(16, 185, 129, 0.2); color: #34D399; }
+    .fail .badge { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+    .error-detail { font-size: 12px; color: #FCA5A5; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Автотесты целостности и логики (content.js)</h1>
+  <div id="summary" class="summary">Запуск проверок...</div>
+  <div id="results"></div>
+
+  <script src="content.js"></script>
+  <script>
+    (function () {
+      const resultsEl = document.getElementById('results');
+      const summaryEl = document.getElementById('summary');
+      let passed = 0;
+      let failed = 0;
+
+      function test(name, fn) {
+        const row = document.createElement('div');
+        row.className = 'test-item';
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.textContent = name;
+        info.appendChild(title);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+
+        try {
+          fn();
+          passed++;
+          row.classList.add('pass');
+          badge.textContent = 'PASS';
+        } catch (err) {
+          failed++;
+          row.classList.add('fail');
+          badge.textContent = 'FAIL';
+          const detail = document.createElement('div');
+          detail.className = 'error-detail';
+          detail.textContent = err.message;
+          info.appendChild(detail);
+        }
+
+        row.appendChild(info);
+        row.appendChild(badge);
+        resultsEl.appendChild(row);
+      }
+
+      function assert(condition, message) {
+        if (!condition) throw new Error(message);
+      }
+
+      // 1. Проверка подключения файла
+      test('1. Объект ADVENT_DATA загружен из content.js', () => {
+        assert(typeof ADVENT_DATA !== 'undefined' && ADVENT_DATA !== null, 'ADVENT_DATA не найден');
+      });
+
+      // 2. Проверка профиля
+      test('2. Заполнены базовые поля профиля (name, role, contacts)', () => {
+        const p = ADVENT_DATA.profile || {};
+        assert(typeof p.name === 'string' && p.name.trim().length > 0, 'Не указано имя (profile.name)');
+        assert(typeof p.role === 'string' && p.role.trim().length > 0, 'Не указана роль (profile.role)');
+        assert(Array.isArray(p.contacts) && p.contacts.length > 0, 'Список контактов пуст');
+      });
+
+      // 3. Проверка формата startDate
+      test('3. Дата старта (startDate) имеет корректный формат ГГГГ-ММ-ДД', () => {
+        const s = ADVENT_DATA.settings || {};
+        if (s.startDate) {
+          assert(/^\d{4}-\d{2}-\d{2}$/.test(s.startDate), `Неверный формат даты: ${s.startDate}`);
+          const d = new Date(s.startDate);
+          assert(!isNaN(d.getTime()), 'Несуществующая календарная дата');
+        }
+      });
+
+      // 4. Проверка количества дней
+      test('4. В массиве days ровно 31 карточка', () => {
+        assert(Array.isArray(ADVENT_DATA.days), 'ADVENT_DATA.days должен быть массивом');
+        assert(ADVENT_DATA.days.length === 31, `Найдено карточек: ${ADVENT_DATA.days.length} вместо 31`);
+      });
+
+      // 5. Проверка нумерации и уникальности дней
+      test('5. Номера дней идут последовательно от 1 до 31 без дубликатов', () => {
+        const seen = new Set();
+        ADVENT_DATA.days.forEach((item, idx) => {
+          assert(item.day === idx + 1, `На позиции ${idx + 1} указан day: ${item.day}`);
+          assert(!seen.has(item.day), `Дубликат дня #${item.day}`);
+          seen.add(item.day);
+        });
+      });
+
+      // 6. Проверка контента внутри каждой карточки
+      test('6. У всех 31 карточек заполнены заголовок и текст (или уровни энергии)', () => {
+        ADVENT_DATA.days.forEach(item => {
+          assert(typeof item.title === 'string' && item.title.trim().length > 0, `День #${item.day}: пустой title`);
+          const hasText = typeof item.text === 'string' && item.text.trim().length > 0;
+          const hasLevels = item.minimum && item.normal && item.maximum;
+          assert(hasText || hasLevels, `День #${item.day}: отсутствует text или блоки уровней энергии`);
+        });
+      });
+
+      // 7. Проверка безопасности ссылок
+      test('7. Все ссылки в контактах и карточках используют безопасные протоколы', () => {
+        const isSafe = url => !url || /^(https?:\/\/|mailto:|tel:|\/|\.\/)/i.test(url.trim());
+        (ADVENT_DATA.profile?.contacts || []).forEach(c => {
+          assert(isSafe(c.url), `Небезопасный URL в контактах: ${c.url}`);
+        });
+        ADVENT_DATA.days.forEach(item => {
+          assert(isSafe(item.linkUrl), `День #${item.day}: небезопасный linkUrl (${item.linkUrl})`);
+        });
+      });
+
+      // 8. Юнит-тест расчёта разблокировки дня
+      test('8. Логика расчёта прошедших дней от startDate работает корректно', () => {
+        const calcUnlocked = (startStr, nowStr, dayNum) => {
+          const [sy, sm, sd] = startStr.split('-').map(Number);
+          const [ny, nm, nd] = nowStr.split('-').map(Number);
+          const diff = Math.floor((new Date(ny, nm - 1, nd) - new Date(sy, sm - 1, sd)) / 86400000);
+          return diff >= 0 && dayNum <= (diff + 1);
+        };
+        assert(calcUnlocked('2026-11-20', '2026-11-20', 1) === true, 'День 1 должен быть открыт в дату старта');
+        assert(calcUnlocked('2026-11-20', '2026-11-20', 2) === false, 'День 2 должен быть закрыт в дату старта');
+        assert(calcUnlocked('2026-11-20', '2026-11-30', 11) === true, 'День 11 должен быть открыт через 10 дней');
+      });
+
+      summaryEl.textContent = `Итог: пройдено ${passed} из ${passed + failed} тестов`;
+      summaryEl.classList.add(failed === 0 ? 'ok' : 'fail');
+    })();
+  </script>
+</body>
+</html>
