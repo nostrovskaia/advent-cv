@@ -1,0 +1,40 @@
+const UI_DICTIONARY = {
+  ru: {
+    pageTitleSuffix: 'Advent Portfolio',
+    skillsLabel: 'Ключевые компетенции',
+    contactsLabel: 'Связаться и материалы',
+    progress: (opened, total) => `Открыто: ${opened} / ${total}`,
+    modeAll: 'Режим: Открыты все [Рекрутер]',
+    modeDate: 'Режим: По датам [Календарь]',
+    hintAll: (total) => `Доступны все ${total} ячеек без ожидания дат`,
+    hintDate: 'Ячейки открываются согласно датам календаря',
+    readMore: 'Читать →',
+    dayPrefix: 'День',
+    lockedToast: (dayNum, date) => `Ячейка #${dayNum} откроется ${date}. Внизу страницы можно включить режим просмотра всех дат.`,
+    modeSwitchAll: 'Включен режим свободного просмотра (все ячейки открыты)',
+    modeSwitchDate: 'Включен режим календаря (открытие по датам)',
+    resetBtn: 'Сбросить прогресс',
+    resetToast: 'Орнамент восстановлен: все карточки снова закрыты',
+    langBtnLabel: '🌐 Язык: RU (→ EN)',
+    loadError: 'Ошибка загрузки: убедитесь, что файлы content.js и i18n.js находятся в одной папке с index.html.'
+  },
+  en: {
+    pageTitleSuffix: 'Interactive Advent CV',
+    skillsLabel: 'Core Competencies',
+    contactsLabel: 'Contacts & Materials',
+    progress: (opened, total) => `Opened: ${opened} / ${total}`,
+    modeAll: 'Mode: All Unlocked [Recruiter]',
+    modeDate: 'Mode: By Date [Calendar]',
+    hintAll: (total) => `All ${total} cards are unlocked for immediate viewing`,
+    hintDate: 'Cards unlock sequentially according to the calendar',
+    readMore: 'Read →',
+    dayPrefix: 'Day',
+    lockedToast: (dayNum, date) => `Card #${dayNum} unlocks on ${date}. You can enable "All Unlocked" mode in the footer below.`,
+    modeSwitchAll: 'Free-view mode enabled (all cards unlocked)',
+    modeSwitchDate: 'Calendar mode enabled (unlocks by date)',
+    resetBtn: 'Reset Progress',
+    resetToast: 'Ornament restored: all cards are closed again',
+    langBtnLabel: '🌐 Lang: EN (→ RU)',
+    loadError: 'Load error: please make sure content-en.js and i18n.js are in the same folder as index.html.'
+  }
+};
