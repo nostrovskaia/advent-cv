@@ -183,8 +183,8 @@ const ADVENT_DATA = {
       tag: "Engineering Culture",
       title: "Testing is also a conversation about risks",
       text: "Not all checks are equally important, and not every risk can be eliminated. It is important for me to help the team understand what exactly we tested, what remained outside the scope of testing, and what the consequences of a decision might be.",
-      linkText: "",
-      linkUrl: ""
+      linkText: "Here you can take a look at what I’ve been learning.",
+      linkUrl: "./tests.html"
     },
     {
       day: 19,
@@ -199,8 +199,8 @@ const ADVENT_DATA = {
       tag: "Learning",
       title: "Learning doesn't mean starting from scratch",
       text: "I am interested in expanding my professional toolkit: exploring new technologies, researching AI, and studying product and analytical approaches. Years of experience do not eliminate the need to learn — rather, they provide more context for new knowledge.",
-      linkText: "",
-      linkUrl: ""
+      linkText: "This page is checked by automated tests with every commit.",
+      linkUrl: "https://nostrovskaia.githuпроверкуb.io/engineering-lab/"
     },
     {
       day: 21,
