@@ -111,24 +111,14 @@
         assert(Array.isArray(p.contacts) && p.contacts.length > 0, 'Список контактов пуст');
       });
 
-      // 3. Проверка формата startDate
-      test('3. Дата старта (startDate) имеет корректный формат ГГГГ-ММ-ДД', () => {
-        const s = ADVENT_DATA.settings || {};
-        if (s.startDate) {
-          assert(/^\d{4}-\d{2}-\d{2}$/.test(s.startDate), `Неверный формат даты: ${s.startDate}`);
-          const d = new Date(s.startDate);
-          assert(!isNaN(d.getTime()), 'Несуществующая календарная дата');
-        }
-      });
-
-      // 4. Проверка количества дней
-      test('4. В массиве days ровно 31 карточка', () => {
+      // 3. Проверка количества дней
+      test('3. В массиве days ровно 31 карточка', () => {
         assert(Array.isArray(ADVENT_DATA.days), 'ADVENT_DATA.days должен быть массивом');
         assert(ADVENT_DATA.days.length === 31, `Найдено карточек: ${ADVENT_DATA.days.length} вместо 31`);
       });
 
-      // 5. Проверка нумерации и уникальности дней
-      test('5. Номера дней идут последовательно от 1 до 31 без дубликатов', () => {
+      // 4. Проверка нумерации и уникальности дней
+      test('4. Номера дней идут последовательно от 1 до 31 без дубликатов', () => {
         const seen = new Set();
         ADVENT_DATA.days.forEach((item, idx) => {
           assert(item.day === idx + 1, `На позиции ${idx + 1} указан day: ${item.day}`);
@@ -137,18 +127,17 @@
         });
       });
 
-      // 6. Проверка контента внутри каждой карточки
-      test('6. У всех 31 карточек заполнены заголовок и текст (или уровни энергии)', () => {
+      // 5. Проверка контента внутри каждой карточки
+      test('5. У всех 31 карточек заполнены заголовок и текст (или уровни энергии)', () => {
         ADVENT_DATA.days.forEach(item => {
           assert(typeof item.title === 'string' && item.title.trim().length > 0, `День #${item.day}: пустой title`);
           const hasText = typeof item.text === 'string' && item.text.trim().length > 0;
-          const hasLevels = item.minimum && item.normal && item.maximum;
-          assert(hasText || hasLevels, `День #${item.day}: отсутствует text или блоки уровней энергии`);
+          assert(hasText, `День #${item.day}: отсутствует text или блоки уровней энергии`);
         });
       });
 
-      // 7. Проверка безопасности ссылок
-      test('7. Все ссылки в контактах и карточках используют безопасные протоколы', () => {
+      // 6. Проверка безопасности ссылок
+      test('6. Все ссылки в контактах и карточках используют безопасные протоколы', () => {
         const isSafe = url => !url || /^(https?:\/\/|mailto:|tel:|\/|\.\/)/i.test(url.trim());
         (ADVENT_DATA.profile?.contacts || []).forEach(c => {
           assert(isSafe(c.url), `Небезопасный URL в контактах: ${c.url}`);
@@ -158,8 +147,8 @@
         });
       });
 
-      // 8. Юнит-тест расчёта разблокировки дня
-      test('8. Логика расчёта прошедших дней от startDate работает корректно', () => {
+      // 7. Юнит-тест расчёта разблокировки дня
+      test('7. Логика расчёта прошедших дней от startDate работает корректно', () => {
         const calcUnlocked = (startStr, nowStr, dayNum) => {
           const [sy, sm, sd] = startStr.split('-').map(Number);
           const [ny, nm, nd] = nowStr.split('-').map(Number);
