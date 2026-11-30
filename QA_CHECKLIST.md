@@ -1,5 +1,4 @@
 # Manual QA Release Checklist
-
 Run through this checklist before deploying updates to GitHub Pages:
 
 ### Data & Rendering
