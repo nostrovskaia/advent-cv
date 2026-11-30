@@ -34,7 +34,7 @@ const ADVENT_DATA = {
       { label: "LinkedIn", url: "https://www.linkedin.com/in/ostrovskaia-nina/" },
       { label: "GitHub", url: "https://github.com/nostrovskaia/" },
       { label: "Email", url: "mailto:nv-o@yandex.ru" },
-      { label: "Резюме PDF", url: "./resume.pdf" }
+      { label: "Резюме PDF", url: "./resume.pdf" },
     ],
     footerNote: "Качество — это не финальная проверка, а способ думать о продукте. Открыта к интересным профессиональным задачам."
   },
