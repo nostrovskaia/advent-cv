@@ -656,8 +656,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="content.js"></script>
 <script>
+  window.CURRENT_LANG = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ru';
+  document.documentElement.lang = window.CURRENT_LANG;
+  document.write('<script src="' + (window.CURRENT_LANG === 'en' ? 'content-en.js' : 'content.js') + '"><\/script>');
+
   (function() {
     // Геометрический снегопад на фоне
     (function initSnow() {
