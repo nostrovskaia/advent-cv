@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QA Suite — Advent Project Tests</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171214'/%3E%3Cpolygon points='32,10 54,32 32,54 10,32' fill='%23E85D95'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23F5EDE6'/%3E%3C/svg%3E">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
@@ -112,14 +113,17 @@
         if (!condition) throw new Error(message);
       }
 
-      function loadScript(src) {
-        return new Promise((resolve) => {
-          const script = document.createElement('script');
-          script.src = src + '?t=' + Date.now();
-          script.onload = () => resolve({ ok: true });
-          script.onerror = () => resolve({ ok: false });
-          document.body.appendChild(script);
-        });
+            async function loadScript(src) {
+        try {
+          const resp = await fetch(src + '?t=' + Date.now());
+          if (!resp.ok) return { ok: false, data: null };
+          const code = await resp.text();
+          const evaluator = new Function(code + '\nreturn typeof ADVENT_DATA !== "undefined" ? ADVENT_DATA : null;');
+          const data = evaluator();
+          return { ok: Boolean(data), data };
+        } catch (e) {
+          return { ok: false, data: null };
+        }
       }
 
       async function loadContentScript(src) {
