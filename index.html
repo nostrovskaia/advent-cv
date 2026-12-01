@@ -636,8 +636,8 @@
   <footer>
     <div id="ui-footer-note"></div>
     <div class="footer-controls">
-      <button type="button" class="stealth-toggle" id="reset-progress-btn" title="Закрыть все карточки">Сбросить прогресс</button>
-      <button type="button" class="stealth-toggle" id="mode-toggle-btn" title="Переключить логику доступа к датам"></button>
+      <button type="button" class="stealth-toggle" id="reset-progress-btn"></button>
+      <button type="button" class="stealth-toggle" id="mode-toggle-btn"></button>
       <button type="button" class="stealth-toggle" id="lang-toggle-btn" title="Switch language / Сменить язык"></button>
     </div>
   </footer>
@@ -761,8 +761,14 @@
     }
 
     const resetBtnEl = document.getElementById('reset-progress-btn');
-    if (resetBtnEl && UI_TEXT.resetBtn) {
+    if (resetBtnEl) {
       resetBtnEl.textContent = UI_TEXT.resetBtn;
+      resetBtnEl.title = UI_TEXT.resetTitle || '';
+    }
+
+    const modeBtnEl = document.getElementById('mode-toggle-btn');
+    if (modeBtnEl && UI_TEXT.modeTitle) {
+      modeBtnEl.title = UI_TEXT.modeTitle;
     }
 
     const langBtn = document.getElementById('lang-toggle-btn');
@@ -880,13 +886,9 @@
     }
 
     function updateToolbar() {
-      document.getElementById('ui-progress').textContent = `Открыто: ${openedDays.length} / ${days.length}`;
-      document.getElementById('mode-toggle-btn').textContent = isUnlockAllMode
-        ? 'Режим: Открыты все [Рекрутер]'
-        : 'Режим: По датам [Календарь]';
-      document.getElementById('ui-hint').textContent = isUnlockAllMode
-        ? `Доступны все ${days.length} ячеек без ожидания дат`
-        : 'Ячейки открываются согласно датам календаря';
+      document.getElementById('ui-progress').textContent = UI_TEXT.progress(openedDays.length, days.length);
+      document.getElementById('mode-toggle-btn').textContent = isUnlockAllMode ? UI_TEXT.modeAll : UI_TEXT.modeDate;
+      document.getElementById('ui-hint').textContent = isUnlockAllMode ? UI_TEXT.hintAll(days.length) : UI_TEXT.hintDate;
     }
 
     const grid = document.getElementById('advent-grid');
@@ -936,7 +938,7 @@
 
         const previewMore = document.createElement('div');
         previewMore.className = 'preview-more';
-        previewMore.textContent = 'Читать →';
+        previewMore.textContent = UI_TEXT.readMore;
 
         preview.appendChild(previewTop);
         preview.appendChild(previewTitle);
@@ -947,7 +949,9 @@
 
         const handleActivate = () => {
           if (!isDayUnlockedByDate(dayNum)) {
-            showToast(`Ячейка #${dayNum} откроется ${dayLabel}.${String(targetMonth).padStart(2, '0')}. Внизу страницы можно включить режим просмотра всех дат.`);
+            const displayMonth = String(Number(settings.targetMonth) || (new Date().getMonth() + 1)).padStart(2, '0');
+            const dateStr = `${dayLabel}.${displayMonth}`;
+            showToast(UI_TEXT.lockedToast(dayNum, dateStr));
             return;
           }
           if (typeof ym === 'function') {
@@ -995,7 +999,7 @@
 
     function openModal(item) {
       const dayLabel = String(item.day).padStart(2, '0');
-      const metaParts = [`День ${dayLabel}`];
+      const metaParts = [`${UI_TEXT.dayPrefix} ${dayLabel}`];
       if (item.tag) metaParts.push(item.tag);
 
       document.getElementById('modal-meta').textContent = metaParts.join(' // ');
@@ -1030,20 +1034,20 @@
       }
     });
 
+    // 1. Кнопка переключения режима (По датам / Открыты все)
     document.getElementById('mode-toggle-btn').addEventListener('click', () => {
       isUnlockAllMode = !isUnlockAllMode;
       storage.set(STORAGE_MODE_KEY, String(isUnlockAllMode));
       syncTileStates();
-      showToast(isUnlockAllMode
-        ? 'Включен режим свободного просмотра (все ячейки открыты)'
-        : 'Включен режим календаря (открытие по датам)');
+      showToast(isUnlockAllMode ? UI_TEXT.modeSwitchAll : UI_TEXT.modeSwitchDate);
     });
 
+    // 2. Кнопка сброса прогресса
     document.getElementById('reset-progress-btn').addEventListener('click', () => {
       openedDays = [];
       storage.remove(STORAGE_OPENED_KEY);
       syncTileStates();
-      showToast('Орнамент восстановлен: все карточки снова закрыты');
+      showToast(UI_TEXT.resetToast);
     });
 
     buildGrid();
