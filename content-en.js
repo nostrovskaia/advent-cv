@@ -34,7 +34,7 @@ const ADVENT_DATA = {
       { label: "LinkedIn", url: "https://www.linkedin.com/in/ostrovskaia-nina/" },
       { label: "GitHub", url: "https://github.com/nostrovskaia/" },
       { label: "Email", url: "mailto:nv-o@yandex.ru" },
-      { label: "Resume PDF", url: "./resume.pdf" },
+      { label: "Resume PDF", url: "./resume-en.pdf" },
     ],
     footerNote: "Quality is not a final check, but a way of thinking about the product. Open to interesting professional challenges."
   },
@@ -80,7 +80,7 @@ const ADVENT_DATA = {
       title: "I have a life outside of Jira",
       text: "It includes traveling, theaters, museums, books, music, and the sea. I enjoy exploring new places and figuring out how things work — whether it's a digital product, an old city, or a musical instrument.",
       linkText: "ADVENT PORTFOLIO",
-      linkUrl: "https://nostrovskaia.github.io/31-days-of-me/"
+      linkUrl: "https://nostrovskaia.github.io/31-days-of-me/?lang=en"
     },
     {
       day: 6,
@@ -200,7 +200,7 @@ const ADVENT_DATA = {
       title: "Learning doesn't mean starting from scratch",
       text: "I am interested in expanding my professional toolkit: exploring new technologies, researching AI, and studying product and analytical approaches. Years of experience do not eliminate the need to learn — rather, they provide more context for new knowledge.",
       linkText: "This page is checked by automated tests with every commit.",
-      linkUrl: "https://nostrovskaia.github.io/engineering-lab/"
+      linkUrl: "https://nostrovskaia.github.io/engineering-lab/?lang=en"
     },
     {
       day: 21,
@@ -232,7 +232,7 @@ const ADVENT_DATA = {
       title: "I need more than just a job",
       text: "I am looking for a professional environment with meaningful challenges, respectful collaboration, the opportunity to discuss decisions, and ownership of results. For me, work is also a way of professional self-realization.",
       linkText: "My Resume",
-      linkUrl: "./resume.pdf"
+      linkUrl: "./resume-en.pdf"
     },
     {
       day: 25,
@@ -240,7 +240,7 @@ const ADVENT_DATA = {
       title: "Theater, museums, and architecture",
       text: "In a new city, the first things I want to see are major museums, attend a play or concert, and take in the architecture. For me, culture is not a backdrop to travel, but a way to get to know a place and its people.",
       linkText: "ADVENT PORTFOLIO",
-      linkUrl: "https://nostrovskaia.github.io/31-days-of-me/"
+      linkUrl: "https://nostrovskaia.github.io/31-days-of-me/?lang=en"
     },
     {
       day: 26,
