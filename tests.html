@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QA Suite — Advent Project Tests</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171214'/%3E%3Cpolygon points='32,10 54,32 32,54 10,32' fill='%23E85D95'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23F5EDE6'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171214'/%3E%3Cpolygon points='32,10 54,32 32,54 10,32' fill='%23E85D95'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23F5EDE6'/%3E%3C/svg%3E">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
@@ -113,49 +113,48 @@
         if (!condition) throw new Error(message);
       }
 
-            async function loadScript(src) {
+      async function loadScriptData(src, varName) {
         try {
+          delete window[varName];
           const resp = await fetch(src + '?t=' + Date.now());
-          if (!resp.ok) return { ok: false, data: null };
+          if (!resp.ok) return { ok: false, data: null, error: `HTTP ${resp.status}` };
           const code = await resp.text();
-          const evaluator = new Function(code + '\nreturn typeof ADVENT_DATA !== "undefined" ? ADVENT_DATA : null;');
-          const data = evaluator();
-          return { ok: Boolean(data), data };
+          const evaluator = new Function(
+            `${code}\nreturn typeof ${varName} !== "undefined" ? ${varName} : window["${varName}"];`
+          );
+          const rawData = evaluator();
+          if (!rawData || typeof rawData !== 'object') {
+            return { ok: false, data: null, error: `Переменная ${varName} не найдена` };
+          }
+          return { ok: true, data: structuredClone(rawData) };
         } catch (e) {
-          return { ok: false, data: null };
+          return { ok: false, data: null, error: e.message };
         }
-      }
-
-      async function loadContentScript(src) {
-        window.ADVENT_DATA = undefined;
-        const res = await loadScript(src);
-        if (!res.ok) return { ok: false, data: null };
-        const data = typeof ADVENT_DATA !== 'undefined' ? structuredClone(ADVENT_DATA) : null;
-        return { ok: Boolean(data), data };
       }
 
       // 0. Проверка словаря интерфейса i18n.js
       addHeading('Проверка локализации интерфейса (i18n.js)');
-      const i18nRes = await loadScript('i18n.js');
+      const i18nRes = await loadScriptData('i18n.js', 'UI_DICTIONARY');
+      const dict = i18nRes.data;
 
       test('[i18n.js] Файл загружен и содержит объект UI_DICTIONARY', () => {
-        assert(i18nRes.ok, 'Не удалось загрузить файл i18n.js');
-        assert(typeof UI_DICTIONARY === 'object' && UI_DICTIONARY !== null, 'Объект UI_DICTIONARY не найден');
+        assert(i18nRes.ok, `Не удалось загрузить файл i18n.js (${i18nRes.error || 'ошибка'})`);
+        assert(typeof dict === 'object' && dict !== null, 'Объект UI_DICTIONARY не найден');
       });
 
       test('[i18n.js] В UI_DICTIONARY присутствуют ключи "ru" и "en"', () => {
-        assert(typeof UI_DICTIONARY !== 'undefined' && UI_DICTIONARY !== null, 'UI_DICTIONARY не определён');
-        assert(typeof UI_DICTIONARY.ru === 'object' && UI_DICTIONARY.ru !== null, 'Отсутствует ключ UI_DICTIONARY.ru');
-        assert(typeof UI_DICTIONARY.en === 'object' && UI_DICTIONARY.en !== null, 'Отсутствует ключ UI_DICTIONARY.en');
+        assert(dict !== null, 'UI_DICTIONARY не определён');
+        assert(typeof dict.ru === 'object' && dict.ru !== null, 'Отсутствует ключ UI_DICTIONARY.ru');
+        assert(typeof dict.en === 'object' && dict.en !== null, 'Отсутствует ключ UI_DICTIONARY.en');
       });
 
       test('[i18n.js] В словарях ru и en заполнены обязательные ключи интерфейса', () => {
-        assert(typeof UI_DICTIONARY !== 'undefined' && UI_DICTIONARY.ru && UI_DICTIONARY.en, 'Словари ru/en не найдены');
+        assert(dict && dict.ru && dict.en, 'Словари ru/en не найдены');
         const requiredKeys = ['skillsLabel', 'resetBtn', 'langBtnLabel'];
         requiredKeys.forEach((key) => {
-          assert(typeof UI_DICTIONARY.ru[key] === 'string' && UI_DICTIONARY.ru[key].trim().length > 0,
+          assert(typeof dict.ru[key] === 'string' && dict.ru[key].trim().length > 0,
             `В UI_DICTIONARY.ru отсутствует или пуст ключ "${key}"`);
-          assert(typeof UI_DICTIONARY.en[key] === 'string' && UI_DICTIONARY.en[key].trim().length > 0,
+          assert(typeof dict.en[key] === 'string' && dict.en[key].trim().length > 0,
             `В UI_DICTIONARY.en отсутствует или пуст ключ "${key}"`);
         });
       });
@@ -165,7 +164,8 @@
         addHeading(`Проверка файла: ${label}`);
 
         test(`[${label}] Файл загружен и содержит объект ADVENT_DATA`, () => {
-          assert(loadRes.ok && typeof loadRes.data === 'object' && loadRes.data !== null, `Не удалось загрузить ${label}`);
+          assert(loadRes.ok && typeof loadRes.data === 'object' && loadRes.data !== null,
+            `Не удалось загрузить ${label} (${loadRes.error || 'ошибка'})`);
         });
 
         if (!loadRes.ok || !loadRes.data) return;
@@ -182,7 +182,10 @@
           const s = data.settings || {};
           if (s.startDate) {
             assert(/^\d{4}-\d{2}-\d{2}$/.test(s.startDate), `Неверный формат: ${s.startDate}`);
-            assert(!isNaN(new Date(s.startDate).getTime()), 'Несуществующая дата');
+            const [y, m, d] = s.startDate.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            const isValidDate = dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+            assert(isValidDate, `Несуществующая календарная дата: ${s.startDate}`);
           }
         });
 
@@ -217,10 +220,10 @@
         });
       }
 
-      const ruRes = await loadContentScript('content.js');
+      const ruRes = await loadScriptData('content.js', 'ADVENT_DATA');
       runSuiteForFile('content.js (RU)', ruRes);
 
-      const enRes = await loadContentScript('content-en.js');
+      const enRes = await loadScriptData('content-en.js', 'ADVENT_DATA');
       runSuiteForFile('content-en.js (EN)', enRes);
 
       // Проверка синхронизации локализаций
@@ -237,7 +240,7 @@
         const calcUnlocked = (startStr, nowStr, dayNum) => {
           const [sy, sm, sd] = startStr.split('-').map(Number);
           const [ny, nm, nd] = nowStr.split('-').map(Number);
-          const diff = Math.floor((new Date(ny, nm - 1, nd) - new Date(sy, sm - 1, sd)) / 86400000);
+          const diff = Math.floor((Date.UTC(ny, nm - 1, nd) - Date.UTC(sy, sm - 1, sd)) / 86400000);
           return diff >= 0 && dayNum <= (diff + 1);
         };
         assert(calcUnlocked('2026-11-20', '2026-11-20', 1) === true, 'День 1 должен быть открыт в дату старта');
