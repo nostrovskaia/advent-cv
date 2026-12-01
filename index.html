@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -620,8 +622,8 @@
       <p class="bio" id="ui-bio"></p>
       <div class="contacts-list" id="ui-contacts"></div>
     </div>
-    <aside class="header-aside">
-      <div class="meta-label">Ключевые компетенции</div>
+       <aside class="header-aside">
+      <div class="meta-label" id="ui-skills-label">Ключевые компетенции</div>
       <div class="skills-list" id="ui-skills"></div>
     </aside>
   </header>
@@ -657,10 +659,22 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="i18n.js"></script>
 <script>
   window.CURRENT_LANG = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ru';
   document.documentElement.lang = window.CURRENT_LANG;
   document.write('<script src="' + (window.CURRENT_LANG === 'en' ? 'content-en.js' : 'content.js') + '"><\/script>');
+</script>
+  
+<script>
+   const lang = window.CURRENT_LANG || 'ru';
+    const UI_TEXT = (typeof UI_DICTIONARY !== 'undefined' && UI_DICTIONARY[lang])
+      ? UI_DICTIONARY[lang]
+      : (typeof UI_DICTIONARY !== 'undefined' ? UI_DICTIONARY.ru : {});
+if (typeof ADVENT_DATA === 'undefined' || !ADVENT_DATA.days) {
+      document.body.innerHTML = `<div style="padding:40px;font-family:monospace;color:#fff;">${UI_TEXT.loadError || 'Error loading data.'}</div>`;
+      return;
+    }
 
   (function() {
     // Геометрический снегопад на фоне
@@ -746,6 +760,31 @@
     document.getElementById('ui-bio').textContent = profile.bio || '';
     document.getElementById('ui-footer-note').textContent = [safeName, profile.footerNote].filter(Boolean).join(' · ');
 
+    // Подстановка текстов интерфейса из i18n.js и настройка кнопки языка
+    const skillsLabelEl = document.getElementById('ui-skills-label');
+    if (skillsLabelEl && UI_TEXT.skillsLabel) {
+      skillsLabelEl.textContent = UI_TEXT.skillsLabel;
+    }
+
+    const resetBtnEl = document.getElementById('reset-progress-btn');
+    if (resetBtnEl && UI_TEXT.resetBtn) {
+      resetBtnEl.textContent = UI_TEXT.resetBtn;
+    }
+
+    const langBtn = document.getElementById('lang-toggle-btn');
+    if (langBtn) {
+      langBtn.textContent = UI_TEXT.langBtnLabel || '🌐 RU / EN';
+      langBtn.addEventListener('click', () => {
+        const url = new URL(window.location.href);
+        if (lang === 'en') {
+          url.searchParams.delete('lang');
+        } else {
+          url.searchParams.set('lang', 'en');
+        }
+        window.location.href = url.toString();
+      });
+    }
+    
     const skillsContainer = document.getElementById('ui-skills');
     (profile.skills || []).forEach(skill => {
       const span = document.createElement('span');
