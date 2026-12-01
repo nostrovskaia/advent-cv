@@ -15,6 +15,8 @@ const UI_DICTIONARY = {
     modeSwitchDate: 'Включен режим календаря (открытие по датам)',
     resetBtn: 'Сбросить прогресс',
     resetToast: 'Орнамент восстановлен: все карточки снова закрыты',
+    resetTitle: 'Закрыть все карточки',
+    modeTitle: 'Переключить логику доступа к датам',
     langBtnLabel: '🌐 Язык: RU (→ EN)',
     loadError: 'Ошибка загрузки: убедитесь, что файлы content.js и i18n.js находятся в одной папке с index.html.'
   },
@@ -33,6 +35,8 @@ const UI_DICTIONARY = {
     modeSwitchAll: 'Free-view mode enabled (all cards unlocked)',
     modeSwitchDate: 'Calendar mode enabled (unlocks by date)',
     resetBtn: 'Reset Progress',
+    resetTitle: 'Close all cards',
+    modeTitle: 'Toggle date access mode',
     resetToast: 'Ornament restored: all cards are closed again',
     langBtnLabel: '🌐 Lang: EN (→ RU)',
     loadError: 'Load error: please make sure content-en.js and i18n.js are in the same folder as index.html.'
