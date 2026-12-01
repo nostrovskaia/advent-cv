@@ -126,7 +126,7 @@
           if (!rawData || typeof rawData !== 'object') {
             return { ok: false, data: null, error: `Переменная ${varName} не найдена` };
           }
-          return { ok: true, data: structuredClone(rawData) };
+          return { ok: true, data: rawData };
         } catch (e) {
           return { ok: false, data: null, error: e.message };
         }
@@ -156,6 +156,19 @@
             `В UI_DICTIONARY.ru отсутствует или пуст ключ "${key}"`);
           assert(typeof dict.en[key] === 'string' && dict.en[key].trim().length > 0,
             `В UI_DICTIONARY.en отсутствует или пуст ключ "${key}"`);
+        });
+      });
+
+      test('[i18n.js] Функциональные шаблоны в словарях ru и en возвращают корректные строки', () => {
+        assert(dict && dict.ru && dict.en, 'Словари ru/en не найдены');
+        ['ru', 'en'].forEach((lang) => {
+          Object.entries(dict[lang]).forEach(([key, val]) => {
+            if (typeof val === 'function') {
+              const res = val(5, 31);
+              assert(typeof res === 'string' && res.trim().length > 0,
+                `В UI_DICTIONARY.${lang}.${key} функция вернула пустое или нестроковое значение`);
+            }
+          });
         });
       });
 
