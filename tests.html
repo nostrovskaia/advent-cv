@@ -163,6 +163,67 @@
       summaryEl.textContent = `Итог: пройдено ${passed} из ${passed + failed} тестов`;
       summaryEl.classList.add(failed === 0 ? 'ok' : 'fail');
     })();
+
+    function runSuiteForFile(label, loadRes) {
+        addHeading(`Проверка файла: ${label}`);
+test(`[${label}] Файл загружен и содержит объект ADVENT_DATA`, () => {
+          assert(loadRes.ok && typeof loadRes.data === 'object' && loadRes.data !== null, `Не удалось загрузить ${label}`);
+        });
+if (!loadRes.ok || !loadRes.data) return;
+        const data = loadRes.data;
+test(`[${label}] Заполнены обязательные поля профиля (name, role, contacts)`, () => {
+          const p = data.profile || {};
+          assert(typeof p.name === 'string' && p.name.trim().length > 0, 'Пустое поле profile.name');
+          assert(typeof p.role === 'string' && p.role.trim().length > 0, 'Пустое поле profile.role');
+          assert(Array.isArray(p.contacts) && p.contacts.length > 0, 'Список contacts пуст');
+        });
+test(`[${label}] Корректный формат startDate (ГГГГ-ММ-ДД)`, () => {
+          const s = data.settings || {};
+          if (s.startDate) {
+            assert(/^\d{4}-\d{2}-\d{2}$/.test(s.startDate), `Неверный формат: ${s.startDate}`);
+            assert(!isNaN(new Date(s.startDate).getTime()), 'Несуществующая дата');
+          }
+        });
+test(`[${label}] Ровно 31 карточка с последовательной нумерацией 1..31`, () => {
+          assert(Array.isArray(data.days), 'days должен быть массивом');
+          assert(data.days.length === 31, `Найдено карточек: ${data.days.length} вместо 31`);
+          data.days.forEach((item, idx) => {
+            assert(item.day === idx + 1, `На позиции ${idx + 1} указан day: ${item.day}`);
+          });
+        });
+test(`[${label}] Все карточки содержат title и контент (text или 3 уровня энергии)`, () => {
+          data.days.forEach(item => {
+            assert(typeof item.title === 'string' && item.title.trim().length > 0, `День #${item.day}: пустой title`);
+            const hasText = typeof item.text === 'string' && item.text.trim().length > 0;
+            const hasLevels = item.minimum && item.normal && item.maximum;
+            assert(hasText || hasLevels, `День #${item.day}: нет текста или уровней энергии`);
+          });
+        });
+test(`[${label}] Все ссылки используют безопасные протоколы (https, mailto, ./)`, () => {
+          const isSafe = url => !url || /^(https?:\/\/|mailto:|tel:|\/|\.\/)/i.test(url.trim());
+          (data.profile?.contacts || []).forEach(c => {
+            assert(isSafe(c.url), `Небезопасный URL в контактах: ${c.url}`);
+          });
+          data.days.forEach(item => {
+            assert(isSafe(item.linkUrl), `День #${item.day}: небезопасный linkUrl (${item.linkUrl})`);
+          });
+        });
+      }
+    const ruRes = await loadContentScript('content.js');
+      runSuiteForFile('content.js (RU)', ruRes);
+    const enRes = await loadContentScript('content-en.js');
+      runSuiteForFile('content-en.js (EN)', enRes);
+    addHeading('Проверка синхронизации локализаций (RU ↔ EN)');
+      test('Количество дней в content.js и content-en.js совпадает', () => {
+        assert(ruRes.ok && enRes.ok, 'Один из файлов контента не загрузился');
+        assert(ruRes.data.days.length === enRes.data.days.length,
+          `RU: ${ruRes.data.days.length} дн., EN: ${enRes.data.days.length} дн.`);
+      });
+      summaryEl.textContent = `Итог: пройдено ${passed} из ${passed + failed} тестов`;
+      summaryEl.classList.add(failed === 0 ? 'ok' : 'fail');
+    })();
+
+    
   </script>
 </body>
 </html>
