@@ -200,7 +200,7 @@ const ADVENT_DATA = {
       title: "Learning doesn't mean starting from scratch",
       text: "I am interested in expanding my professional toolkit: exploring new technologies, researching AI, and studying product and analytical approaches. Years of experience do not eliminate the need to learn — rather, they provide more context for new knowledge.",
       linkText: "This page is checked by automated tests with every commit.",
-      linkUrl: "https://nostrovskaia.githuпроверкуb.io/engineering-lab/"
+      linkUrl: "https://nostrovskaia.github.io/engineering-lab/"
     },
     {
       day: 21,
