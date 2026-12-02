@@ -45,6 +45,12 @@ jobs:
 
       - name: Install Playwright
         run: npm install -D playwright && npx playwright install chromium
+        
+      - name: Install Playwright & ESLint
+        run: npm install -D playwright eslint @eslint/js globals && npx playwright install chromium
+
+      - name: Run ESLint
+        run: npx eslint .
 
       - name: Run HTML test suite
         run: |
