@@ -46,39 +46,39 @@ window.initAdventApp = function () {
     const STORAGE_OPENED_KEY = 'advent_portfolio_opened_v1';
     const STORAGE_MODE_KEY = 'advent_portfolio_unlock_all_v1';
 
-    const storage = {
-      get(key) {
-        try { return localStorage.getItem(key); } catch (e) { return null; }
-      },
-      set(key, val) {
-        try { localStorage.setItem(key, val); } catch (e) {}
-      },
-      remove(key) {
-        try { localStorage.removeItem(key); } catch (e) {}
-      }
-    };
-
-    function sanitizeUrl(rawUrl) {
-      if (!rawUrl || typeof rawUrl !== 'string') return '';
-      const trimmed = rawUrl.trim();
-      if (/^(https?:\/\/|mailto:|tel:|\/|\.\/)/i.test(trimmed)) {
-        return trimmed;
-      }
-      return '';
+       const storage = {
+    get(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    },
+    set(key, val) {
+      try { localStorage.setItem(key, val); } catch { /* storage unavailable */ }
+    },
+    remove(key) {
+      try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
     }
+  };
 
-    const savedMode = storage.get(STORAGE_MODE_KEY);
-    let isUnlockAllMode = savedMode !== null
-      ? savedMode === 'true'
-      : Boolean(settings.unlockAllByDefault);
-
-    let openedDays = [];
-    try {
-      const parsed = JSON.parse(storage.get(STORAGE_OPENED_KEY) || '[]');
-      if (Array.isArray(parsed)) openedDays = parsed;
-    } catch (e) {
-      openedDays = [];
+  function sanitizeUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (/^(https?:\/\/|mailto:|tel:|\/|\.\/)/i.test(trimmed)) {
+      return trimmed;
     }
+    return '';
+  }
+
+  const savedMode = storage.get(STORAGE_MODE_KEY);
+  let isUnlockAllMode = savedMode !== null
+    ? savedMode === 'true'
+    : Boolean(settings.unlockAllByDefault);
+
+  let openedDays = [];
+  try {
+    const parsed = JSON.parse(storage.get(STORAGE_OPENED_KEY) || '[]');
+    if (Array.isArray(parsed)) openedDays = parsed;
+  } catch {
+    openedDays = [];
+  }
 
     const safeName = profile.name || 'Портфолио';
     document.title = `${safeName} — Advent Portfolio`;
