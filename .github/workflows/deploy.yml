@@ -43,14 +43,16 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install Playwright
-        run: npm install -D playwright && npx playwright install chromium
-        
-      - name: Install Playwright & ESLint
-        run: npm install -D playwright eslint @eslint/js globals && npx playwright install chromium
+       - name: Install Playwright & Linters
+        run: |
+          npm install -D playwright eslint @eslint/js globals htmlhint stylelint stylelint-config-standard
+          npx playwright install chromium
 
-      - name: Run ESLint
-        run: npx eslint .
+      - name: Run Linters (JS, HTML, CSS)
+        run: |
+          npx eslint .
+          npx htmlhint "*.html"
+          npx stylelint "**/*.css"
 
       - name: Run HTML test suite
         run: |
