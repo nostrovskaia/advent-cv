@@ -6,7 +6,7 @@ const ADVENT_DATA = {
     // false — строгий режим по датам (открываются только наступившие дни)
     unlockAllByDefault: true,
     // Месяц календаря для проверки дат
-    targetMonth: 12,
+    targetMonth: null,
     // Текст в шапке над заголовком
     badge: "ADVENT PORTFOLIO // 2026"
   },
