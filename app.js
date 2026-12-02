@@ -1,8 +1,9 @@
-(function() {
-    const lang = window.CURRENT_LANG || 'ru';
-    const UI_TEXT = (typeof UI_DICTIONARY !== 'undefined' && UI_DICTIONARY[lang])
-      ? UI_DICTIONARY[lang]
-      : (typeof UI_DICTIONARY !== 'undefined' ? UI_DICTIONARY.ru : {});
+/* global ym */
+window.initAdventApp = function () {
+  const lang = window.CURRENT_LANG || 'ru';
+  const UI_TEXT = (typeof UI_DICTIONARY !== 'undefined' && UI_DICTIONARY[lang])
+    ? UI_DICTIONARY[lang]
+    : (typeof UI_DICTIONARY !== 'undefined' ? UI_DICTIONARY.ru : {});
 
     // Геометрический снегопад на фоне
     (function initSnow() {
@@ -384,4 +385,4 @@
     });
 
     buildGrid();
-  })();
+};
