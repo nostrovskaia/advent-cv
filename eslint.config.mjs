@@ -22,6 +22,15 @@ export default [
     }
   },
   {
+    files: ["app.js"],
+    languageOptions: {
+      globals: {
+        ADVENT_DATA: "readonly",
+        UI_DICTIONARY: "readonly"
+      }
+    }
+  },
+  {
     files: ["content.js", "content-en.js", "i18n.js"],
     rules: {
       "no-unused-vars": "off"
