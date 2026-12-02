@@ -42,7 +42,7 @@ jobs:
             const browser = await chromium.launch();
             const page = await browser.newPage();
             
-            await page.goto('file://' + path.resolve('test.html'));
+            await page.goto('file://' + path.resolve('tests.html'));
             
             const summary = await page.textContent('#summary');
             const isOk = await page.locator('#summary.ok').count() > 0;
