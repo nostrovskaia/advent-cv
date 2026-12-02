@@ -36,26 +36,58 @@ jobs:
         run: |
           node -e "
           const { chromium } = require('playwright');
+          const http = require('http');
+          const fs = require('fs');
           const path = require('path');
 
-          (async () => {
-            const browser = await chromium.launch();
-            const page = await browser.newPage();
-            
+          const mimeTypes = {
+            '.html': 'text/html; charset=utf-8',
+            '.js': 'application/javascript; charset=utf-8',
+            '.css': 'text/css; charset=utf-8',
+            '.json': 'application/json; charset=utf-8'
+          };
+
+          // Run local HTTP-server
+          const server = http.createServer((req, res) => {
+            const cleanUrl = req.url.split('?')[0];
+            const filePath = path.join(process.cwd(), cleanUrl === '/' ? 'index.html' : cleanUrl);
+            const ext = path.extname(filePath);
+            fs.readFile(filePath, (err, content) => {
+              if (err) {
+                res.writeHead(404);
+                res.end('Not found');
+              } else {
+                res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+                res.end(content);
+              }
+            });
+          });
+
+          server.listen(8080, async () => {
+            try {
+              const browser = await chromium.launch();
+              const page = await browser.newPage();
+
               await page.goto('http://localhost:8080/tests.html', { waitUntil: 'networkidle' });
-            
-            const summary = await page.textContent('#summary');
-            const isOk = await page.locator('#summary.ok').count() > 0;
-            const errors = await page.locator('.error-detail').allTextContents();
-            
-            console.log(summary);
-            if (!isOk) {
-              console.error('Deployment aborted! Test failures:', errors);
+
+              const summary = await page.textContent('#summary');
+              const isOk = await page.locator('#summary.ok').count() > 0;
+              const errors = await page.locator('.error-detail').allTextContents();
+
+              console.log(summary);
+              if (!isOk) {
+                console.error('Deployment aborted! Test failures:', errors);
+                process.exit(1);
+              }
+
+              await browser.close();
+              server.close();
+            } catch (e) {
+              console.error(e);
+              server.close();
               process.exit(1);
             }
-            
-            await browser.close();
-          })();
+          });
           "
 
   deploy:
