@@ -1,4 +1,5 @@
 # 🎄 Advent CV — Интерактивное портфолио-календарь
+[![QA & Deploy to GitHub Pages](https://github.com/nostrovskaia/advent-cv/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/nostrovskaia/advent-cv/actions/workflows/deploy.yml)
 
 Необычный формат самопрезентации, созданный чтобы пробить «баннерную слепоту» при поиске работы и превратить знакомство с кандидатом в интерактивный опыт.
 
@@ -21,12 +22,16 @@
 ## 🗂 Структура проекта
 
 ```text
+├── github/
+   - workflows/
+      - deploy.yml  # Файл-настройка автоматического пайплайна
 ├── index.html      # Каркас страницы, SVG-орнамент и логика работы календаря
 ├── content.js      # Пульт управления: профиль, настройки дат и 31 карточка 
 ├── content-en.js   # Пульт управления: профиль, настройки дат и 31 карточка на английском
 ├── preview.png     # Homepage preview screenshot
 ├── tests.html      # Страница запуска автотестов 
 └── README.md       # Описание проекта
+
 ```
 
 ---
@@ -46,6 +51,18 @@
 Тесты автоматически проверяют целостность структуры `content.js`и `content-en.js`, последовательность всех 31 дней, безопасность ссылок и математику открытия ячеек.
 
 <img width="1440" height="900" alt="Снимок экрана 2026-11-30 в 13 11 35" src="https://github.com/user-attachments/assets/cd1f9853-8b9d-4ccb-8f1a-d6f334719ffc" />
+
+## ⚙️ Непрерывная интеграция (CI / GitHub Actions)
+[![QA & Deploy to GitHub Pages](https://github.com/nostrovskaia/advent-cv/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/nostrovskaia/advent-cv/actions/workflows/deploy.yml)
+
+В репозиторий встроен автоматический пайплайн **`Core & Data Validation Tests`** (`.github/workflows/deploy.yml`), который запускается на серверах GitHub при каждом коммите (`push`) и открытии Pull Request в основную ветку.
+
+### Что проверяется автоматически
+* **Наличие и связность файлов:** контроль присутствия `index.html`, `i18n.js`, `content.js`, `content-en.js` и корректности их подключения.
+* **Синхронность локализаций (`i18n.js`):** проверка того, что все ключи интерфейса на русском и английском языках полностью совпадают.
+* **Валидация данных профиля и карточек:** проверка заполненности шапки, строгой последовательности всех 31 дней без дубликатов и безопасности протоколов в ссылках (`https://`, `mailto:`, `./`).
+
+Это защищает опубликованную на GitHub Pages версию от случайных синтаксических опечаток при обновлении контента.
 
 ## 🌐 Мультиязычность (RU / EN)
 
