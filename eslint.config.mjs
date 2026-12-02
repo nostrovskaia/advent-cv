@@ -10,9 +10,7 @@ export default [
       sourceType: "script",
       globals: {
         ...globals.browser,
-        ADVENT_DATA: "writable",
-        ADVENT_DATA_EN: "writable",
-        UI_DICTIONARY: "writable"
+        ym: "readonly"
       }
     },
     rules: {
@@ -21,6 +19,12 @@ export default [
       "no-console": "off",
       "eqeqeq": ["error", "always"],
       "semi": ["warn", "always"]
+    }
+  },
+  {
+    files: ["content.js", "content-en.js", "i18n.js"],
+    rules: {
+      "no-unused-vars": "off"
     }
   }
 ];
