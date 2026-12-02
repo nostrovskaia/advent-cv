@@ -1,4 +1,3 @@
-/* global ym */
 window.initAdventApp = function () {
   const lang = window.CURRENT_LANG || 'ru';
   const UI_TEXT = (typeof UI_DICTIONARY !== 'undefined' && UI_DICTIONARY[lang])
