@@ -1,0 +1,85 @@
+name: Тестирование и публикация на GitHub Pages
+
+# Запускаем при каждом обновлении ветки main
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch: # Позволяет запускать вручную кнопкой в интерфейсе GitHub
+
+# Права, необходимые для публикации сайта
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Защита от наложения двух одновременных публикаций
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # ЭТАП 1: Прогоняем автотесты
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать код репозитория
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Установить браузер для проверки
+        run: npm install -D playwright && npx playwright install chromium
+
+      - name: Запустить test.html
+        run: |
+          node -e "
+          const { chromium } = require('playwright');
+          const path = require('path');
+
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            
+            // Укажите путь к файлу тестов
+            await page.goto('file://' + path.resolve('test.html'));
+            
+            const summary = await page.textContent('#summary');
+            const isOk = await page.locator('#summary.ok').count() > 0;
+            const errors = await page.locator('.error-detail').allTextContents();
+            
+            console.log(summary);
+            if (!isOk) {
+              console.error('Публикация отменена! Ошибки в тестах:', errors);
+              process.exit(1);
+            }
+            
+            await browser.close();
+          })();
+          "
+
+  # ЭТАП 2: Публикация на GitHub Pages (запустится ТОЛЬКО если этап test прошел успешно)
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Скачать код репозитория
+        uses: actions/checkout@v4
+
+      - name: Настроить GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Упаковать файлы сайта
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Точка '.' означает публикацию всей корневой папки проекта
+          path: '.'
+
+      - name: Опубликовать на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
