@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: '24'
 
-       - name: Install Playwright & Linters
+      - name: Install Playwright & Linters
         run: |
           npm install -D playwright eslint @eslint/js globals htmlhint stylelint stylelint-config-standard
           npx playwright install chromium
