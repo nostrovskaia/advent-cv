@@ -6,7 +6,7 @@ const ADVENT_DATA = {
     // false — strict date-based mode (only days that have arrived can be opened)
     unlockAllByDefault: true,
     // Calendar month for date verification (12 = December, 11 = November, etc.)
-    targetMonth: 12,
+    targetMonth: null,
     // Header text above the title
     badge: "ADVENT PORTFOLIO // 2026"
   },
