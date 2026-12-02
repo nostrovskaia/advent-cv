@@ -199,7 +199,7 @@ window.initAdventApp = function () {
       return patterns[(day * 7 + Math.floor(day / 3)) % patterns.length];
     }
 
-    const targetMonth = Number(settings.targetMonth) || 12;
+    const targetMonth = Number(settings.targetMonth) || (new Date().getMonth() + 1);
 
     function isDayUnlockedByDate(dayNumber) {
       if (isUnlockAllMode) return true;
